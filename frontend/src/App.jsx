@@ -270,7 +270,7 @@ const GameTracker = ({ user, auth, onLogout }) => {
                     />
                 </div>
                 <button
-                    onClick={handleStartSession}
+                    onClick={handleStartSesh}
                     className="btn-glow flex items-center justify-center space-x-2 px-8 py-4 bg-transparent border-2 border-[#00C2FF] rounded-lg text-white font-bold text-xl uppercase transition-all duration-300"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" className="w-7 h-7" viewBox="0 0 16 16"><path d="M10.804 8 5 4.633v6.734zM.804 13.048A1.5 1.5 0 0 1 0 11.548V4.452a1.5 1.5 0 0 1 2.212-1.355l8.586 5.093a1.5 1.5 0 0 1 0 2.71l-8.586 5.093A1.5 1.5 0 0 1 .804 13.048z"/></svg>
