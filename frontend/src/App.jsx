@@ -7,9 +7,9 @@ import {
     signInWithEmailAndPassword, 
     signOut 
 } from 'firebase/auth';
-import { 
-    getFirestore
-} from 'firebase/firestore'; // Import firestore
+import { getFirestore } from 'firebase/firestore';
+
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
 // Import pages and components
 import LoginPage from './pages/LoginPage.jsx';
@@ -30,52 +30,65 @@ const firebaseConfig = {
 // app config
 const API_BASE_URL = "ws://localhost:8080";
 const HTTP_API_BASE_URL = "http://localhost:8080";
+// This is required by your SelfHelpModules component
+const APP_ID = "game-dev-74096";
 
-// main app
+// This wraps all pages to keep the background and snackbar consistent
+const AppLayout = ({ snackbar, children }) => (
+    <div className="relative min-h-screen p-4 bg-black bg-cover bg-center" style={{ backgroundImage: "url('https://cs7.pikabu.ru/post_img/big/2019/06/20/10/1561047489125728173.jpg')" }}>
+        <div className="flex items-center justify-center min-h-screen">
+            {children}
+        </div>
+        <div className={`snack-bar ${snackbar ? 'show' : ''}`}>
+            {snackbar}
+        </div>
+    </div>
+);
+
+// Protects routes that require a user to be logged in
+const ProtectedRoute = ({ user, children, onAuthFail }) => {
+    if (!user) {
+        onAuthFail(); // Show "you must be logged in" message
+        return <Navigate to="/login" replace />;
+    }
+    return children;
+};
+
+// Protects routes that a logged-in user shouldn't see (like /login)
+const PublicRoute = ({ user, children }) => {
+    if (user) {
+        return <Navigate to="/" replace />; // Send logged-in users to home
+    }
+    return children;
+};
+
+// --- Main App ---
 const App = () => {
     const [user, setUser] = useState(null);
     const [auth, setAuth] = useState(null);
     const [db, setDb] = useState(null); 
     const [isLoading, setIsLoading] = useState(true);
-    const [view, setView] = useState('gameTracker');
     const [snackbar, setSnackbar] = useState('');
 
-    // Use single helper function for snackbar
     const handleShowSnackbar = (message) => {
         setSnackbar(message);
         setTimeout(() => setSnackbar(''), 3000);
     };
 
     useEffect(() => {
-        try {
-            const app = initializeApp(firebaseConfig);
-            const authInstance = getAuth(app);
-            const dbInstance = getFirestore(app); 
-            setAuth(authInstance);
-            setDb(dbInstance); 
+        const app = initializeApp(firebaseConfig);
+        const authInstance = getAuth(app);
+        const dbInstance = getFirestore(app);
+        setAuth(authInstance);
+        setDb(dbInstance);
 
-            const unsubscribe = onAuthStateChanged(authInstance, (currentUser) => {
-                setUser(currentUser);
-                if (currentUser) {
-                    // If user logs in, send to tracker
-                    if (view === 'login' || view === 'register') {
-                        setView('gameTracker'); 
-                    }
-                } else {
-                    // If user logs out, only force to login if they were on a protected page
-                    if (view === 'settings') {
-                        setView('login'); 
-                    }
-                }
-                setIsLoading(false);
-            });
+        const unsubscribe = onAuthStateChanged(authInstance, (currentUser) => {
+            setUser(currentUser);
+            setIsLoading(false);
+        });
 
-            return () => unsubscribe();
-        } catch (error) {
-            console.error("Firebase initialization failed:", error);
-            setIsLoading(false); 
-        }
-    }, []);
+        return () => unsubscribe();
+    }, []); 
 
     const handleLogin = (email, password) => {
         return signInWithEmailAndPassword(auth, email, password);
@@ -89,115 +102,86 @@ const App = () => {
         signOut(auth).catch(error => console.error("Logout failed:", error));
     };
 
-    // This function handles all page routing
-    const renderContent = () => {
-        if (isLoading) {
-            return (
-                <div className="text-white text-4xl neon-glow">Loading...</div>
-            );
-        }
-        
-        // This container holds main card content
-        const MainCardContainer = ({ children }) => (
-            <div className="container max-w-lg p-8 rounded-2xl border-4 border-[#00FFFF] shadow-[0_0_20px_#00FFFF] flex flex-col items-center space-y-8 bg-black bg-opacity-70 text-[#00FFFF] backdrop-blur-sm">
-                {children}
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center min-h-screen bg-black text-white text-4xl neon-glow">
+                Loading...
             </div>
         );
+    }
 
-        // The switch controls what component to show.
-        // Public routes ('gameTracker', 'modules') are rendered regardless of 'user'.
-        // Protected routes ('settings') check 'user' first.
-        switch (view) {
-            case 'gameTracker':
-                return <GameTracker 
-                            user={user} // Pass user (can be null)
-                            auth={auth} 
-                            onLogout={handleLogout} 
-                            setView={setView} 
-                            showSnackbar={handleShowSnackbar}
-                            API_BASE_URL={API_BASE_URL}
-                            HTTP_API_BASE_URL={HTTP_API_BASE_URL}
-                       />;
-            case 'modules':
-                return <SelfHelpModules 
-                            setView={setView} 
-                            db={db} 
-                       />;
-            case 'settings':
-                if (user) {
-                    return <AccountSettingsPage
-                                user={user}
-                                auth={auth}
-                                setView={setView}
-                                showSnackbar={handleShowSnackbar}
-                           />;
-                } else {
-                    // User is not logged in, show Login page instead
-                    handleShowSnackbar("You must be logged in to access settings.");
-                    return (
-                        <MainCardContainer>
-                            <LoginPage 
-                                onLogin={handleLogin} 
-                                onSwitchToRegister={() => setView('register')} 
-                                setSnackbar={handleShowSnackbar}
-                                isLoading={isLoading}
-                            />
-                        </MainCardContainer>
-                    );
-                }
-            
-            case 'login':
-                if (user) {
-                    // User is already logged in, redirect to tracker
-                    setView('gameTracker');
-                    return null; // Render nothing while state updates
-                }
-                return (
-                    <MainCardContainer>
-                        <LoginPage 
-                            onLogin={handleLogin} 
-                            onSwitchToRegister={() => setView('register')} 
-                            setSnackbar={handleShowSnackbar}
-                            isLoading={isLoading}
-                        />
-                    </MainCardContainer>
-                );
-
-            case 'register':
-                if (user) {
-                    // User is already logged in, redirect to tracker
-                    setView('gameTracker');
-                    return null; // Render nothing while state updates
-                }
-                return (
-                    <MainCardContainer>
-                        <RegisterPage 
-                            onRegister={handleRegister} 
-                            onSwitchToLogin={() => setView('login')} 
-                            setSnackbar={handleShowSnackbar}
-                            isLoading={isLoading}
-                        />
-                    </MainCardContainer>
-                );
-
-            default:
-                // Safe default, send to gameTracker
-                setView('gameTracker');
-                return null;
-        }
-    };
+    // New component to wrap Login/Register pages in the cyber-punk box
+    const AuthContainer = () => (
+        <div className="container max-w-lg p-8 rounded-2xl border-4 border-[#00FFFF] shadow-[0_0_20px_#00FFFF] flex flex-col items-center space-y-8 bg-black bg-opacity-70 text-[#00FFFF] backdrop-blur-sm">
+            <Outlet /> {/* This renders the nested Route (Login or Register) */}
+        </div>
+    );
 
     return (
-        <div className="relative min-h-screen p-4 bg-black bg-cover bg-center" style={{ backgroundImage: "url('https://cs7.pikabu.ru/post_img/big/2019/06/20/10/1561047489125728173.jpg')" }}>
-            
-            <div className="flex items-center justify-center min-h-screen">
-                {renderContent()}
-            </div>
+        <BrowserRouter>
+            <AppLayout snackbar={snackbar}>
+                <Routes>
+                    {/* --- Public Routes (visible to all) --- */}
+                    <Route 
+                        path="/" 
+                        element={
+                            <GameTracker 
+                                user={user} 
+                                auth={auth} 
+                                onLogout={handleLogout} 
+                                showSnackbar={handleShowSnackbar}
+                                API_BASE_URL={API_BASE_URL}
+                                HTTP_API_BASE_URL={HTTP_API_BASE_URL}
+                            />
+                        } 
+                    />
+                    <Route 
+                        path="/modules" 
+                        element={<SelfHelpModules db={db} APP_ID={APP_ID}/>} 
+                    />
 
-            <div className={`snack-bar ${snackbar ? 'show' : ''}`}>
-                {snackbar}
-            </div>
-        </div>
+                    {/* --- Auth Routes (only for logged-out users) --- */}
+                    <Route element={<PublicRoute user={user}><AuthContainer /></PublicRoute>}>
+                        <Route 
+                            path="/login" 
+                            element={
+                                <LoginPage 
+                                    onLogin={handleLogin} 
+                                    setSnackbar={handleShowSnackbar}
+                                    isLoading={isLoading}
+                                    // 'onSwitchToRegister' prop is removed
+                                />
+                            } 
+                        />
+                        <Route 
+                            path="/register" 
+                            element={
+                                <RegisterPage 
+                                    onRegister={handleRegister} 
+                                    setSnackbar={handleShowSnackbar}
+                                    isLoading={isLoading}
+                                />
+                            } 
+                        />
+                    </Route>
+
+                    {/* --- Protected Route (only for logged-in users) --- */}
+                    <Route 
+                        path="/settings" 
+                        element={
+                            <ProtectedRoute user={user} onAuthFail={() => handleShowSnackbar("You must be logged in to access settings.")}>
+                                <AccountSettingsPage
+                                    user={user}
+                                    auth={auth}
+                                    showSnackbar={handleShowSnackbar}
+                                    // 'setView' prop is removed
+                                />
+                            </ProtectedRoute>
+                        } 
+                    />
+                </Routes>
+            </AppLayout>
+        </BrowserRouter>
     );
 };
 

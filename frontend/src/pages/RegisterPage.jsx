@@ -1,14 +1,17 @@
 import React, { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-const RegisterPage = ({ onRegister, onSwitchToLogin, setSnackbar, isLoading }) => {
+const RegisterPage = ({ onRegister, setSnackbar, isLoading }) => {
     const emailRef = useRef(null);
     const passwordRef = useRef(null);
+    const navigate = useNavigate();
 
     const handleRegister = async (e) => {
         e.preventDefault();
         if (isLoading) return;
         try {
             await onRegister(emailRef.current.value, passwordRef.current.value);
+            // No navigation needed, App.jsx handles redirect
         } catch (error) {
             setSnackbar(error.message);
         }
@@ -24,7 +27,7 @@ const RegisterPage = ({ onRegister, onSwitchToLogin, setSnackbar, isLoading }) =
                 placeholder="Email"
                 ref={emailRef}
                 required
-                className="w-full bg-black text-[#00FFFF] border-2 border-[#00C2FF] rounded-lg p-3 text-2xl focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-offset-black focus:ring-[#0mC2FF] transition-all duration-300 text-input-glow"
+                className="w-full bg-black text-[#00FFFF] border-2 border-[#00C2FF] rounded-lg p-3 text-2xl focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-offset-black focus:ring-[#00C2FF] transition-all duration-300 text-input-glow" // Fixed typo 0mC2FF
             />
             <input
                 type="password"
@@ -42,8 +45,22 @@ const RegisterPage = ({ onRegister, onSwitchToLogin, setSnackbar, isLoading }) =
             </button>
             <p className="text-center text-lg">
                 Already have an account?{' '}
-                <button type="button" onClick={onSwitchToLogin} className="font-bold underline hover:text-white transition-colors">
+                <button 
+                    type="button" 
+                    onClick={() => navigate('/login')}
+                    className="font-bold underline hover:text-white transition-colors"
+                >
                     Login here
+                </button>
+            </p>
+
+            <p className="text-center text-lg pt-4 border-t border-gray-700 w-full">
+                <button 
+                    type="button" 
+                    onClick={() => navigate('/')} // Navigate to main page
+                    className="font-bold underline hover:text-white transition-colors"
+                >
+                    Back
                 </button>
             </p>
         </form>

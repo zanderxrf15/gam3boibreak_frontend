@@ -1,12 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { getIdTokenResult } from 'firebase/auth';
 import { CogIcon } from '../components/icons.jsx'; 
+import { useNavigate } from 'react-router-dom'; 
 
-const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL, HTTP_API_BASE_URL }) => {
+const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_API_BASE_URL }) => {
     const [sessionCount, setSessionCount] = useState(0);
     const [isAdmin, setIsAdmin] = useState(false);
     const minutesInputRef = useRef(null);
     const wsRef = useRef(null);
+    const navigate = useNavigate(); 
 
     useEffect(() => {
         const connectWebSocket = async (uid) => {
@@ -47,48 +49,58 @@ const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL
     }, [user, auth, API_BASE_URL]);
 
     const handleStartSesh = async () => {
-        if (!user) {
-            showSnackbar('You must be logged in to start a session.');
-            return;
-        }
-
+        // Validate input
         const minutes = parseInt(minutesInputRef.current.value, 10);
         if (isNaN(minutes) || minutes <= 0) {
             showSnackbar('enter valid gaming duration.');
             return;
         }
 
-        try {
-            const token = await auth.currentUser.getIdToken();
-            const response = await fetch(`${HTTP_API_BASE_URL}/sessions`, {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` }
+        // Show notification
+        showSnackbar(`sesh started! break in ${minutes} minutes.`);
+        
+        if ("Notification" in window && Notification.permission !== "denied") {
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    setTimeout(() => {
+                        new Notification("🎮 Break Time!", {
+                            body: "game sesh over! take a break!",
+                            icon: "https://placehold.co/128x128/000000/FFFFFF?text=🎮"
+                        });
+                    }, minutes * 60 * 1000);
+                }
             });
+        }
 
-            if (!response.ok) throw new Error('Failed to start session.');
-            
-            showSnackbar(`sesh started! break in ${minutes} minutes.`);
-            
-            if ("Notification" in window && Notification.permission !== "denied") {
-                Notification.requestPermission().then(permission => {
-                    if (permission === "granted") {
-                        setTimeout(() => {
-                            new Notification("🎮 Break Time!", {
-                                body: "game sesh over! take a break!",
-                                icon: "https://placehold.co/128x128/000000/FFFFFF?text=🎮"
-                            });
-                        }, minutes * 60 * 1000);
-                    }
+        // Save to backend. ONLY IF LOGGED IN.
+        if (user) {
+            try {
+                const token = await auth.currentUser.getIdToken();
+                const response = await fetch(`${HTTP_API_BASE_URL}/sessions`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
                 });
-            }
 
-        } catch (error) {
-            showSnackbar(`Error: ${error.message}`);
+                if (!response.ok) {
+                    // If failed, log to console
+                    console.error('Failed to sync session with backend.');
+                } else {
+                    console.log('Session synced with backend.');
+                }
+                
+            } catch (error) {
+                // If error, just ignore since timer for user still runs.
+                console.error(`Error syncing session: ${error.message}`);
+            }
+        } else {
+            // If user is guest
+            console.log('Guest session started (client-side only).');
         }
     };
 
     const handleResetSessions = async () => {
         if (!user) {
+            // Reset requires login
             showSnackbar('You must be logged in to reset sessions.');
             return;
         }
@@ -125,10 +137,9 @@ const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL
     return (
         <div className="container max-w-lg p-8 rounded-2xl border-4 border-[#00FFFF] shadow-[0_0_20px_#00FFFF] flex flex-col space-y-8 bg-black bg-opacity-70 text-[#00FFFF] backdrop-blur-sm">
             
-            {/* --- Header --- */}
             <div className="w-full flex justify-between items-center pb-4 border-b border-gray-700 border-opacity-50">
                 <button 
-                    onClick={() => setView('modules')} 
+                    onClick={() => navigate('/modules')} 
                     className="btn-glow px-4 py-2 bg-transparent border-2 border-purple-500 rounded-lg text-white font-bold uppercase text-sm"
                 >
                     Modules
@@ -136,10 +147,9 @@ const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL
                 
                 <div className="flex space-x-2">
                     {user ? (
-                        // --- Logged-in user sees Settings & Logout ---
                         <>
                             <button 
-                                onClick={() => setView('settings')} 
+                                onClick={() => navigate('/settings')} 
                                 className="btn-glow p-2 bg-transparent border-2 border-gray-500 rounded-lg text-white"
                                 title="Settings"
                             >
@@ -153,16 +163,15 @@ const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL
                             </button>
                         </>
                     ) : (
-                        // --- Logged-out user sees Login & Register ---
                         <>
                             <button 
-                                onClick={() => setView('login')} 
+                                onClick={() => navigate('/login')} 
                                 className="btn-glow px-4 py-2 bg-transparent border-2 border-cyan-500 rounded-lg text-white font-bold uppercase text-sm"
                             >
                                 Login
                             </button>
                             <button 
-                                onClick={() => setView('register')} 
+                                onClick={() => navigate('/register')} 
                                 className="btn-glow px-4 py-2 bg-transparent border-2 border-green-500 rounded-lg text-white font-bold uppercase text-sm"
                             >
                                 Register
@@ -171,7 +180,6 @@ const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL
                     )}
                 </div>
             </div>
-            {/* --- End of Header --- */}
 
             <div className="flex flex-col items-center w-full space-y-8">
                 <h1 className="text-4xl sm:text-5xl font-bold tracking-widest uppercase text-center neon-glow">
@@ -200,7 +208,6 @@ const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL
                     />
                 </div>
 
-                {/* --- Grouped all action buttons together --- */}
                 <div className="w-full flex flex-col items-center space-y-4 pt-4">
                     <button
                         onClick={handleStartSesh}
@@ -210,7 +217,6 @@ const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL
                         <span>start game sesh</span>
                     </button>
                     
-                    {/* --- Show Reset & Admin buttons only if logged in --- */}
                     {user && (
                         <>
                             <button
@@ -232,9 +238,7 @@ const GameTracker = ({ user, auth, onLogout, setView, showSnackbar, API_BASE_URL
                         </>
                     )}
                 </div>
-                {/* --- End of Action Buttons --- */}
 
-                {/* --- User ID hidden if user null --- */}
                 {user && (
                     <div className="text-center text-sm pt-4 border-t border-gray-700 border-opacity-50 w-full">
                         <span className="block">Your User ID:</span>

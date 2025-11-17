@@ -1,15 +1,17 @@
 import React, { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-// --- auth components (Unchanged) ---
-const LoginPage = ({ onLogin, onSwitchToRegister, setSnackbar, isLoading }) => {
+const LoginPage = ({ onLogin, setSnackbar, isLoading }) => {
     const emailRef = useRef(null);
     const passwordRef = useRef(null);
+    const navigate = useNavigate();
 
     const handleLogin = async (e) => {
         e.preventDefault();
         if (isLoading) return;
         try {
             await onLogin(emailRef.current.value, passwordRef.current.value);
+            // No navigation needed, App.jsx handles redirect
         } catch (error) {
             setSnackbar(error.message);
         }
@@ -43,8 +45,22 @@ const LoginPage = ({ onLogin, onSwitchToRegister, setSnackbar, isLoading }) => {
             </button>
             <p className="text-center text-lg">
                 No account?{' '}
-                <button type="button" onClick={onSwitchToRegister} className="font-bold underline hover:text-white transition-colors">
+                <button 
+                    type="button" 
+                    onClick={() => navigate('/register')} // <-- 4. FIX: Use navigate
+                    className="font-bold underline hover:text-white transition-colors"
+                >
                     Register here
+                </button>
+            </p>
+            
+            <p className="text-center text-lg pt-4 border-t border-gray-700 w-full">
+                <button 
+                    type="button" 
+                    onClick={() => navigate('/')} // Navigate to main page
+                    className="font-bold underline hover:text-white transition-colors"
+                >
+                    Back
                 </button>
             </p>
         </form>

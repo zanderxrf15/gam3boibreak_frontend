@@ -1,7 +1,6 @@
 import React from 'react';
 import { BookIcon, BrainIcon, HeartIcon } from './icons';
 
-// --- New Self-Help Module Components ---
 const ModuleCard = ({ title, description, icon }) => {
     const renderIcon = () => {
         switch (icon) {

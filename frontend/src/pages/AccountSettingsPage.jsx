@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { sendPasswordResetEmail, deleteUser } from 'firebase/auth';
+import { useNavigate } from 'react-router-dom';
 
-// A re-usable modal component for confirmations
 const ConfirmationModal = ({
   title,
   message,
@@ -39,11 +39,11 @@ const ConfirmationModal = ({
   );
 };
 
-
-const AccountSettingsPage = ({ user, auth, setView, showSnackbar }) => {
+const AccountSettingsPage = ({ user, auth, showSnackbar }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const newPasswordRef = useRef(null); // This is just for the email, but we'll re-use the ref
+  const newPasswordRef = useRef(null);
+  const navigate = useNavigate();
 
   const handlePasswordReset = async () => {
     setIsLoading(true);
@@ -63,6 +63,7 @@ const AccountSettingsPage = ({ user, auth, setView, showSnackbar }) => {
       await deleteUser(user);
       // User will be auto-logged out by onAuthStateChanged
       showSnackbar("Account deleted successfully.");
+      // No need to navigate, App.jsx's auth listener will handle it
     } catch (error) {
       showSnackbar(`Error: ${error.message}. You may need to log in again to delete your account.`);
     }
@@ -76,7 +77,7 @@ const AccountSettingsPage = ({ user, auth, setView, showSnackbar }) => {
         {/* --- Header --- */}
         <div className="w-full flex justify-between items-center pb-4 border-b border-gray-700 border-opacity-50">
           <button 
-              onClick={() => setView('gameTracker')} // Go back to the main app
+              onClick={() => navigate('/')} 
               className="btn-glow px-4 py-2 bg-transparent border-2 border-red-500 rounded-lg text-white font-bold uppercase text-sm"
           >
               Back
@@ -88,7 +89,6 @@ const AccountSettingsPage = ({ user, auth, setView, showSnackbar }) => {
         </div>
         {/* --- End of Header --- */}
 
-        {/* --- Account Info --- */}
         <div className="w-full flex flex-col items-center space-y-4">
           <label className="block text-xl font-medium uppercase tracking-wide">
             Account Email
@@ -97,8 +97,6 @@ const AccountSettingsPage = ({ user, auth, setView, showSnackbar }) => {
             {user.email}
           </p>
         </div>
-        
-        {/* --- Change Password --- */}
         <div className="w-full flex flex-col items-center space-y-4 pt-4 border-t border-gray-700 border-opacity-50">
           <label className="block text-xl font-medium uppercase tracking-wide">
             Change Password
@@ -114,8 +112,6 @@ const AccountSettingsPage = ({ user, auth, setView, showSnackbar }) => {
               Send Reset Email
           </button>
         </div>
-        
-        {/* --- Delete Account --- */}
         <div className="w-full flex flex-col items-center space-y-4 pt-4 border-t border-gray-700 border-opacity-50">
           <label className="block text-xl font-medium uppercase tracking-wide text-red-500">
             Danger Zone

@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { collection, query, onSnapshot } from 'firebase/firestore';
 import ModuleCard from '../components/ModuleCard.jsx';
-import { BriefcaseIcon, BookIcon, BrainIcon } from '../components/icons.jsx'; // Import tab icons
+import { BriefcaseIcon, BookIcon, BrainIcon } from '../components/icons.jsx';
+import { useNavigate } from 'react-router-dom';
 
-// TabButton Component for the new tabs
 const TabButton = ({ title, icon, isActive, onClick }) => {
     const activeClasses = 'border-[#00FFFF] text-[#00FFFF] shadow-[0_0_15px_#00FFFF]';
     const inactiveClasses = 'border-gray-700 text-gray-400';
@@ -19,20 +19,16 @@ const TabButton = ({ title, icon, isActive, onClick }) => {
     );
 };
 
-// Main Component
-const SelfHelpModules = ({ setView, db, APP_ID }) => {
+const SelfHelpModules = ({ db, APP_ID }) => {
     const [allModules, setAllModules] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState('work'); // 'work', 'academic', 'mentalHealth'
+    const [activeTab, setActiveTab] = useState('work'); 
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (!db) return;
-
-        // Path to the public collection of modules
         const modulesPath = `artifacts/${APP_ID}/public/data/selfHelpModules`;
         const q = query(collection(db, modulesPath));
-
-        // Use onSnapshot for real-time updates
         const unsubscribe = onSnapshot(q, (querySnapshot) => {
             const modulesData = [];
             querySnapshot.forEach((doc) => {
@@ -45,14 +41,10 @@ const SelfHelpModules = ({ setView, db, APP_ID }) => {
             setIsLoading(false);
         });
 
-        return () => unsubscribe(); // Unsubscribe on component unmount
+        return () => unsubscribe(); 
     }, [db, APP_ID]);
 
-    // Use useMemo to filter modules only when allModules or activeTab changes
-    // This is more efficient than filtering on every render
     const filteredModules = useMemo(() => {
-        // This expects a 'category' field in your Firestore document
-        // e.g., { category: 'work' }
         return allModules.filter(module => module.category === activeTab);
     }, [allModules, activeTab]);
 
@@ -62,7 +54,7 @@ const SelfHelpModules = ({ setView, db, APP_ID }) => {
             {/* --- Header --- */}
             <div className="w-full flex justify-between items-center pb-4 border-b border-gray-700 border-opacity-50">
                 <button 
-                    onClick={() => setView('gameTracker')} // Go back to the main app
+                    onClick={() => navigate('/')}
                     className="btn-glow px-4 py-2 bg-transparent border-2 border-red-500 rounded-lg text-white font-bold uppercase text-sm"
                 >
                     Back
@@ -73,7 +65,6 @@ const SelfHelpModules = ({ setView, db, APP_ID }) => {
                 <div className="w-20"></div> {/* Empty div to balance the header */}
             </div>
 
-            {/* --- Tab Navigation --- */}
             <div className="w-full flex flex-col sm:flex-row">
                 <TabButton 
                     title="Work"
@@ -94,8 +85,6 @@ const SelfHelpModules = ({ setView, db, APP_ID }) => {
                     onClick={() => setActiveTab('mentalHealth')}
                 />
             </div>
-
-            {/* --- Content Area --- */}
             <div className="w-full min-h-[300px] flex items-center justify-center">
                 {isLoading ? (
                     <p className="text-center text-2xl neon-glow">Loading modules...</p>
@@ -118,7 +107,6 @@ const SelfHelpModules = ({ setView, db, APP_ID }) => {
                     </div>
                 )}
             </div>
-             {/* --- End of Content Area --- */}
         </div>
     );
 };
