@@ -11,7 +11,6 @@ const LoginPage = ({ onLogin, setSnackbar, isLoading }) => {
         if (isLoading) return;
         try {
             await onLogin(emailRef.current.value, passwordRef.current.value);
-            // No navigation needed, App.jsx handles redirect
         } catch (error) {
             setSnackbar(error.message);
         }
@@ -47,7 +46,7 @@ const LoginPage = ({ onLogin, setSnackbar, isLoading }) => {
                 No account?{' '}
                 <button 
                     type="button" 
-                    onClick={() => navigate('/register')} // <-- 4. FIX: Use navigate
+                    onClick={() => navigate('/register')}
                     className="font-bold underline hover:text-white transition-colors"
                 >
                     Register here
@@ -57,7 +56,7 @@ const LoginPage = ({ onLogin, setSnackbar, isLoading }) => {
             <p className="text-center text-lg pt-4 border-t border-gray-700 w-full">
                 <button 
                     type="button" 
-                    onClick={() => navigate('/')} // Navigate to main page
+                    onClick={() => navigate('/')} // navigate to main page
                     className="font-bold underline hover:text-white transition-colors"
                 >
                     Back

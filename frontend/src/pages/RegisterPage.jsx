@@ -11,7 +11,6 @@ const RegisterPage = ({ onRegister, setSnackbar, isLoading }) => {
         if (isLoading) return;
         try {
             await onRegister(emailRef.current.value, passwordRef.current.value);
-            // No navigation needed, App.jsx handles redirect
         } catch (error) {
             setSnackbar(error.message);
         }
@@ -57,7 +56,7 @@ const RegisterPage = ({ onRegister, setSnackbar, isLoading }) => {
             <p className="text-center text-lg pt-4 border-t border-gray-700 w-full">
                 <button 
                     type="button" 
-                    onClick={() => navigate('/')} // Navigate to main page
+                    onClick={() => navigate('/')} // navigate to main page
                     className="font-bold underline hover:text-white transition-colors"
                 >
                     Back

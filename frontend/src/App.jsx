@@ -11,7 +11,7 @@ import { getFirestore } from 'firebase/firestore';
 
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
-// Import pages and components
+// import pages and components
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import GameTracker from './pages/GameTracker.jsx';
@@ -30,10 +30,9 @@ const firebaseConfig = {
 // app config
 const API_BASE_URL = "ws://localhost:8080";
 const HTTP_API_BASE_URL = "http://localhost:8080";
-// This is required by your SelfHelpModules component
+
 const APP_ID = "game-dev-74096";
 
-// This wraps all pages to keep the background and snackbar consistent
 const AppLayout = ({ snackbar, children }) => (
     <div className="relative min-h-screen p-4 bg-black bg-cover bg-center" style={{ backgroundImage: "url('https://cs7.pikabu.ru/post_img/big/2019/06/20/10/1561047489125728173.jpg')" }}>
         <div className="flex items-center justify-center min-h-screen">
@@ -45,19 +44,19 @@ const AppLayout = ({ snackbar, children }) => (
     </div>
 );
 
-// Protects routes that require a user to be logged in
+// protects routes that require a user to be logged in
 const ProtectedRoute = ({ user, children, onAuthFail }) => {
     if (!user) {
-        onAuthFail(); // Show "you must be logged in" message
+        onAuthFail(); // show "you must be logged in" message
         return <Navigate to="/login" replace />;
     }
     return children;
 };
 
-// Protects routes that a logged-in user shouldn't see (like /login)
+// protects routes that a logged-in user shouldn't see
 const PublicRoute = ({ user, children }) => {
     if (user) {
-        return <Navigate to="/" replace />; // Send logged-in users to home
+        return <Navigate to="/" replace />; // send logged-in users to home
     }
     return children;
 };
@@ -110,10 +109,9 @@ const App = () => {
         );
     }
 
-    // New component to wrap Login/Register pages in the cyber-punk box
     const AuthContainer = () => (
         <div className="container max-w-lg p-8 rounded-2xl border-4 border-[#00FFFF] shadow-[0_0_20px_#00FFFF] flex flex-col items-center space-y-8 bg-black bg-opacity-70 text-[#00FFFF] backdrop-blur-sm">
-            <Outlet /> {/* This renders the nested Route (Login or Register) */}
+            <Outlet />
         </div>
     );
 
@@ -148,8 +146,7 @@ const App = () => {
                                 <LoginPage 
                                     onLogin={handleLogin} 
                                     setSnackbar={handleShowSnackbar}
-                                    isLoading={isLoading}
-                                    // 'onSwitchToRegister' prop is removed
+                                    isLoading={isLoading}                            
                                 />
                             } 
                         />
@@ -174,7 +171,6 @@ const App = () => {
                                     user={user}
                                     auth={auth}
                                     showSnackbar={handleShowSnackbar}
-                                    // 'setView' prop is removed
                                 />
                             </ProtectedRoute>
                         } 

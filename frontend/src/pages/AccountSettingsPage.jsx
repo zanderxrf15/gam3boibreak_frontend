@@ -61,13 +61,11 @@ const AccountSettingsPage = ({ user, auth, showSnackbar }) => {
     setShowDeleteModal(false);
     try {
       await deleteUser(user);
-      // User will be auto-logged out by onAuthStateChanged
+      // user will be auto-logged out by onAuthStateChanged
       showSnackbar("Account deleted successfully.");
-      // No need to navigate, App.jsx's auth listener will handle it
     } catch (error) {
       showSnackbar(`Error: ${error.message}. You may need to log in again to delete your account.`);
     }
-    // No need to setIsLoading(false) as the component will unmount
   };
 
   return (

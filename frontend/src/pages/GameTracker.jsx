@@ -49,14 +49,14 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
     }, [user, auth, API_BASE_URL]);
 
     const handleStartSesh = async () => {
-        // Validate input
+        // input validation
         const minutes = parseInt(minutesInputRef.current.value, 10);
         if (isNaN(minutes) || minutes <= 0) {
             showSnackbar('enter valid gaming duration.');
             return;
         }
 
-        // Show notification
+        // show notification
         showSnackbar(`sesh started! break in ${minutes} minutes.`);
         
         if ("Notification" in window && Notification.permission !== "denied") {
@@ -72,7 +72,7 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
             });
         }
 
-        // Save to backend. ONLY IF LOGGED IN.
+        // save to backend if user is logged in
         if (user) {
             try {
                 const token = await auth.currentUser.getIdToken();
@@ -82,25 +82,25 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
                 });
 
                 if (!response.ok) {
-                    // If failed, log to console
+                    // if failed, log to console
                     console.error('Failed to sync session with backend.');
                 } else {
                     console.log('Session synced with backend.');
                 }
                 
             } catch (error) {
-                // If error, just ignore since timer for user still runs.
+                // if error ignore since timer for user still runs.
                 console.error(`Error syncing session: ${error.message}`);
             }
         } else {
-            // If user is guest
+            // if user is guest
             console.log('Guest session started (client-side only).');
         }
     };
 
     const handleResetSessions = async () => {
         if (!user) {
-            // Reset requires login
+            // reset requires login
             showSnackbar('You must be logged in to reset sessions.');
             return;
         }
