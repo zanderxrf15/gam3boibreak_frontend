@@ -1,0 +1,22 @@
+image: node:20
+
+stages:
+  - test
+  - build
+
+frontend-test:
+  stage: test
+  script:
+    - echo "Start Frontend Tests"
+    - cd frontend
+    - npm ci
+    - npm test -- run
+
+frontend-build:
+  stage: build
+  script:
+    - echo "Building React App"
+    - cd frontend
+    - npm ci
+    - npm run build
+  needs: ["frontend-test"]
