@@ -1,0 +1,22 @@
+image: node:20
+
+stages:
+  - test
+  - build
+
+# run Vitest
+frontend-test:
+  stage: test
+  script:
+    - echo "Start Frontend Testing"
+    - npm ci
+    - npm test -- run 
+
+# run build verification
+frontend-build:
+  stage: build
+  script:
+    - echo "Building React App"
+    - npm ci
+    - npm run build
+  needs: ["frontend-test"] # only run if tests pass
