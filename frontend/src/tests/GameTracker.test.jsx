@@ -22,6 +22,20 @@ vi.mock('firebase/auth', async () => {
     };
 });
 
+// mock Firestore
+vi.mock('firebase/firestore', async () => {
+    const actual = await vi.importActual('firebase/firestore');
+    return {
+        ...actual,
+        getFirestore: vi.fn(() => ({})), // return a dummy database object
+        doc: vi.fn(),
+        getDoc: vi.fn(() => Promise.resolve({ 
+            exists: () => false, 
+            data: () => ({ role: 'user' }) 
+        })),
+    };
+});
+
 describe('GameTracker Component', () => {
     const mockShowSnackbar = vi.fn();
     
