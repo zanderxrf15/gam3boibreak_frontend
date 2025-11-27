@@ -7,7 +7,11 @@ import {
     signInWithEmailAndPassword, 
     signOut 
 } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { 
+    getFirestore, 
+    doc, 
+    setDoc 
+} from 'firebase/firestore';
 
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
@@ -93,8 +97,22 @@ const App = () => {
         return signInWithEmailAndPassword(auth, email, password);
     };
 
-    const handleRegister = (email, password) => {
-        return createUserWithEmailAndPassword(auth, email, password);
+    // --- UPDATED REGISTER FUNCTION ---
+    const handleRegister = async (email, password) => {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        try {
+            await setDoc(doc(db, "users", user.uid), {
+                email: email,
+                role: "user",
+                createdAt: new Date().toISOString()
+            });
+        } catch (error) {
+            console.error("Error creating user profile:", error);
+        }
+        
+        return userCredential;
     };
 
     const handleLogout = () => {

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { getIdTokenResult } from 'firebase/auth';
 import { CogIcon } from '../components/icons.jsx'; 
 import { useNavigate } from 'react-router-dom'; 
+import { getFirestore, doc, getDoc } from 'firebase/firestore'; 
 
 const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_API_BASE_URL }) => {
     const [sessionCount, setSessionCount] = useState(0);
@@ -9,8 +10,27 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
     const minutesInputRef = useRef(null);
     const wsRef = useRef(null);
     const navigate = useNavigate(); 
+    const db = getFirestore(); // initialize Firestore
 
     useEffect(() => {
+        // check admin role from Firestore
+        const checkUserRole = async () => {
+            if (user) {
+                try {
+                    const userDocRef = doc(db, "users", user.uid);
+                    const userSnap = await getDoc(userDocRef);
+                    if (userSnap.exists() && userSnap.data().role === 'admin') {
+                        setIsAdmin(true);
+                    } else {
+                        setIsAdmin(false);
+                    }
+                } catch (error) {
+                    console.error("Error fetching user role:", error);
+                }
+            }
+        };
+        checkUserRole();
+     
         const connectWebSocket = async (uid) => {
             if (wsRef.current && wsRef.current.readyState < 2) {
                 wsRef.current.close();
@@ -34,10 +54,6 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
         };
 
         if (user) {
-            getIdTokenResult(user).then((idTokenResult) => {
-                const userIsAdmin = !!idTokenResult.claims.role && idTokenResult.claims.role === "admin";
-                setIsAdmin(userIsAdmin);
-            });
             connectWebSocket(user.uid);
         }
 
@@ -46,17 +62,15 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
                 wsRef.current.close();
             }
         };
-    }, [user, auth, API_BASE_URL]);
+    }, [user, auth, API_BASE_URL, db]); // add database dependency
 
     const handleStartSesh = async () => {
-        // input validation
         const minutes = parseInt(minutesInputRef.current.value, 10);
         if (isNaN(minutes) || minutes <= 0) {
             showSnackbar('enter valid gaming duration.');
             return;
         }
 
-        // show notification
         showSnackbar(`sesh started! break in ${minutes} minutes.`);
         
         if ("Notification" in window && Notification.permission !== "denied") {
@@ -72,7 +86,6 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
             });
         }
 
-        // save to backend if user is logged in
         if (user) {
             try {
                 const token = await auth.currentUser.getIdToken();
@@ -82,25 +95,21 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
                 });
 
                 if (!response.ok) {
-                    // if failed, log to console
                     console.error('Failed to sync session with backend.');
                 } else {
                     console.log('Session synced with backend.');
                 }
                 
             } catch (error) {
-                // if error ignore since timer for user still runs.
                 console.error(`Error syncing session: ${error.message}`);
             }
         } else {
-            // if user is guest
             console.log('Guest session started (client-side only).');
         }
     };
 
     const handleResetSessions = async () => {
         if (!user) {
-            // reset requires login
             showSnackbar('You must be logged in to reset sessions.');
             return;
         }
