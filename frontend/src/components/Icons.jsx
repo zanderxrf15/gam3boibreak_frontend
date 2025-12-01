@@ -35,3 +35,9 @@ export const BriefcaseIcon = () => (
         <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 14.15v4.008c0 .34-.27.616-.616.616H4.366a.616.616 0 01-.616-.616v-4.008m16.5 0a2.25 2.25 0 00-2.25-2.25h-12a2.25 2.25 0 00-2.25 2.25m16.5 0v-2.179a2.25 2.25 0 00-2.25-2.25h-12a2.25 2.25 0 00-2.25 2.25v2.179m0 0A2.25 2.25 0 015.625 12h12.75a2.25 2.25 0 012.25 2.25m-17.25 0h17.25" />
     </svg>
 );
+
+export const ArrowLeftIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+    </svg>
+);

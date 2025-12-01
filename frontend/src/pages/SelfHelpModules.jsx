@@ -97,6 +97,7 @@ const SelfHelpModules = ({ db, APP_ID }) => {
                                     title={module.title} 
                                     description={module.description}
                                     icon={module.icon}
+                                    onClick={() => navigate(`/modules/${module.id}`)}
                                 />
                             ))
                         ) : (

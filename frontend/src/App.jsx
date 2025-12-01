@@ -21,6 +21,7 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import GameTracker from './pages/GameTracker.jsx';
 import SelfHelpModules from './pages/SelfHelpModules.jsx';
 import AccountSettingsPage from './pages/AccountSettingsPage.jsx';
+import ModuleDetail from './pages/ModuleDetail.jsx';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBwv0fOUHtn3jBYYsYDflOUp_j3vBhXzYo",
@@ -97,19 +98,25 @@ const App = () => {
         return signInWithEmailAndPassword(auth, email, password);
     };
 
-    // --- UPDATED REGISTER FUNCTION ---
     const handleRegister = async (email, password) => {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
         
         try {
-            await setDoc(doc(db, "users", user.uid), {
+            const dbInstance = getFirestore(); 
+            
+            console.log("Attempting to write user profile for:", user.uid);
+            
+            await setDoc(doc(dbInstance, "users", user.uid), {
                 email: email,
                 role: "user",
                 createdAt: new Date().toISOString()
             });
+            
+            console.log("✅ SUCCESS: User profile created in Firestore!");
         } catch (error) {
-            console.error("Error creating user profile:", error);
+            console.error("❌ ERROR creating user profile:", error);
+            alert("Database Write Failed: " + error.message); 
         }
         
         return userCredential;
@@ -155,6 +162,13 @@ const App = () => {
                         path="/modules" 
                         element={<SelfHelpModules db={db} APP_ID={APP_ID}/>} 
                     />
+
+                    {/* --- ROUTE FOR MODULE DETAIL --- */}
+                    <Route 
+                        path="/modules/:id" 
+                        element={<ModuleDetail db={db} APP_ID={APP_ID}/>} 
+                    />
+                    {/* ----------------------------------- */}
 
                     {/* --- Auth Routes (only for logged-out users) --- */}
                     <Route element={<PublicRoute user={user}><AuthContainer /></PublicRoute>}>
