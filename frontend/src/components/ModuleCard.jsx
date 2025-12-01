@@ -1,7 +1,7 @@
 import React from 'react';
 import { BookIcon, BrainIcon, HeartIcon } from './icons';
 
-// 1. Added onClick to props
+// add onClick to props
 const ModuleCard = ({ title, description, icon, onClick }) => {
     const renderIcon = () => {
         switch (icon) {
@@ -13,8 +13,8 @@ const ModuleCard = ({ title, description, icon, onClick }) => {
     };
     return (
         <div 
-            onClick={onClick} // 2. Added click handler
-            className="bg-black bg-opacity-70 border-2 border-[#00C2FF] rounded-lg p-6 flex flex-col items-center text-center text-input-glow transition-all duration-300 hover:shadow-[0_0_20px_#00FFFF] cursor-pointer" // 3. Added cursor-pointer
+            onClick={onClick} // add click handler
+            className="bg-black bg-opacity-70 border-2 border-[#00C2FF] rounded-lg p-6 flex flex-col items-center text-center text-input-glow transition-all duration-300 hover:shadow-[0_0_20px_#00FFFF] cursor-pointer" // add cursor-pointer
         >
             <div className="text-[#00FFFF] mb-4">
                 {renderIcon()}
