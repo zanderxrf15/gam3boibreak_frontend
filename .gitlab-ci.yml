@@ -2,6 +2,7 @@ image: node:20
 
 stages:
   - test
+  - sonar
   - build
 
 frontend-test:
@@ -10,7 +11,27 @@ frontend-test:
     - echo "Start Frontend Tests"
     - cd frontend
     - npm ci
-    - npm test -- run
+    - npm test -- run --coverage
+  artifacts: 
+    paths:
+      - frontend/coverage/
+    expire_in: 1 hour
+
+frontend-sonar: 
+  stage: sonar
+  image: 
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  needs: ["frontend-test"]
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - sonar-scanner 
+      -Dsonar.projectKey=game-dev-frontend 
+      -Dsonar.sources=frontend/src 
+      -Dsonar.host.url=$SONAR_HOST_URL 
+      -Dsonar.login=$SONAR_TOKEN
+      -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
 
 frontend-build:
   stage: build
