@@ -26,10 +26,8 @@ frontend-sonar:
   variables:
     GIT_DEPTH: "0"
   script:
-
-    - echo "Sonar URL is $SONAR_HOST_URL"
-
-    - sonar-scanner -Dsonar.projectKey=game-dev-frontend -Dsonar.sources=frontend/src -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
+    
+    - sonar-scanner -Dsonar.projectKey=game-dev-frontend -Dsonar.sources=frontend/src -Dsonar.host.url=http://localhost:9000 -Dsonar.login=$SONAR_TOKEN -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
 
 frontend-build:
   stage: build
