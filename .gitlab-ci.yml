@@ -3,7 +3,7 @@ image: node:20
 stages:
   - test
   - sonar
-  - build
+  - deploy
 
 frontend-test:
   stage: test
@@ -12,14 +12,14 @@ frontend-test:
     - cd frontend
     - npm ci
     - npm test -- run --coverage
-  artifacts: 
+  artifacts:
     paths:
       - frontend/coverage/
     expire_in: 1 hour
 
-frontend-sonar: 
+frontend-sonar:
   stage: sonar
-  image: 
+  image:
     name: sonarsource/sonar-scanner-cli:latest
     entrypoint: [""]
   needs: ["frontend-test"]
@@ -28,11 +28,26 @@ frontend-sonar:
   script:
     - sonar-scanner -Dsonar.projectKey=game-dev-frontend -Dsonar.sources=frontend/src -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_TOKEN -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
 
-frontend-build:
-  stage: build
+frontend-deploy:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind      
+  variables:
+    IMAGE_TAG: $DOCKER_HUB_USER/game-dev-frontend:latest
+  before_script:
+    - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
   script:
-    - echo "Building React App"
+    - echo "Building Frontend Docker Image..."
     - cd frontend
-    - npm ci
-    - npm run build
+    
+    - docker pull $IMAGE_TAG || true
+    
+    - docker build --cache-from $IMAGE_TAG -t $IMAGE_TAG .
+    
+    - echo "Pushing image to Docker Hub..."
+    - docker push $IMAGE_TAG
+    - echo "Frontend Deployment Complete!"
+  only:
+    - main
   needs: ["frontend-test"]
