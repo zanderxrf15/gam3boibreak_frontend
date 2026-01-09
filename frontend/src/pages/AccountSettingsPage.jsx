@@ -106,9 +106,9 @@ const AccountSettingsPage = ({ user, auth, showSnackbar }) => {
           </p>
         </div>
         <div className="w-full flex flex-col items-center space-y-4 pt-4 border-t border-gray-700 border-opacity-50">
-          <label htmlFor="send-reset-email" className="block text-xl font-medium uppercase tracking-wide">
+          <span className="block text-xl font-medium uppercase tracking-wide">
             Change Password
-          </label>
+          </span>
           <p className="text-center text-gray-400">
             Click the button below to send a password reset link to your email.
           </p>
@@ -121,9 +121,9 @@ const AccountSettingsPage = ({ user, auth, showSnackbar }) => {
               Send Reset Email
           </button>
         <div className="w-full flex flex-col items-center space-y-4 pt-4 border-t border-gray-700 border-opacity-50">
-          <label htmlFor="delete-account" className="block text-xl font-medium uppercase tracking-wide text-red-500">
+          <span className="block text-xl font-medium uppercase tracking-wide text-red-500">
             Danger Zone
-          </label>
+          </span>
           <p className="text-center text-gray-400">
             This action is permanent and cannot be undone. All your session data will be lost.
           </p>
