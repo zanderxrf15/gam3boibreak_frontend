@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { getIdTokenResult } from 'firebase/auth';
+import PropTypes from 'prop-types';
 import { CogIcon } from '../components/icons.jsx'; 
 import { useNavigate } from 'react-router-dom'; 
 import { getFirestore, doc, getDoc } from 'firebase/firestore'; 
@@ -65,22 +65,33 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
     }, [user, auth, API_BASE_URL, db]); // add database dependency
 
     const handleStartSesh = async () => {
-        const minutes = parseInt(minutesInputRef.current.value, 10);
-        if (isNaN(minutes) || minutes <= 0) {
+        const minutes = Number.parseInt(minutesInputRef.current.value, 10);
+        if (Number.isNaN(minutes) || minutes <= 0) {
             showSnackbar('enter valid gaming duration.');
             return;
         }
 
         showSnackbar(`sesh started! break in ${minutes} minutes.`);
         
-        if ("Notification" in window && Notification.permission !== "denied") {
-            Notification.requestPermission().then(permission => {
+        if ("Notification" in globalThis && globalThis.Notification.permission !== "denied") {
+            globalThis.Notification.requestPermission().then(permission => {
                 if (permission === "granted") {
-                    setTimeout(() => {
-                        new Notification("🎮 Break Time!", {
+                    const showNotification = () => {
+                        const notif = new globalThis.Notification("🎮 Break Time!", {
                             body: "game sesh over! take a break!",
                             icon: "https://placehold.co/128x128/000000/FFFFFF?text=🎮"
                         });
+                        notif.onclick = () => {
+                            try {
+                                window.focus();
+                            } catch (e) {
+                                console.debug('Notification click: failed to focus window', e);
+                            }
+                            notif.close();
+                        };
+                    };
+                    setTimeout(() => {
+                        showNotification();
                     }, minutes * 60 * 1000);
                 }
             });
@@ -94,10 +105,10 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 
-                if (!response.ok) {
-                    console.error('Failed to sync session with backend.');
-                } else {
+                if (response.ok) {
                     console.log('Session synced with backend.');
+                } else {
+                    console.error('Failed to sync session with backend.');
                 }
                 
             } catch (error) {
@@ -259,6 +270,23 @@ const GameTracker = ({ user, auth, onLogout, showSnackbar, API_BASE_URL, HTTP_AP
             </div>
         </div>
     );
+};
+
+GameTracker.propTypes = {
+    user: PropTypes.shape({
+        uid: PropTypes.string
+    }),
+    auth: PropTypes.object,
+    onLogout: PropTypes.func,
+    showSnackbar: PropTypes.func.isRequired,
+    API_BASE_URL: PropTypes.string.isRequired,
+    HTTP_API_BASE_URL: PropTypes.string.isRequired
+};
+
+GameTracker.defaultProps = {
+    user: null,
+    auth: null,
+    onLogout: () => {},
 };
 
 export default GameTracker;

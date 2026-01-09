@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { sendPasswordResetEmail, deleteUser } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
 
@@ -39,10 +40,19 @@ const ConfirmationModal = ({
   );
 };
 
+ConfirmationModal.propTypes = {
+  title: PropTypes.string.isRequired,
+  message: PropTypes.string,
+  confirmText: PropTypes.string,
+  cancelText: PropTypes.string,
+  onConfirm: PropTypes.func,
+  onCancel: PropTypes.func,
+  show: PropTypes.bool,
+};
+
 const AccountSettingsPage = ({ user, auth, showSnackbar }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const newPasswordRef = useRef(null);
   const navigate = useNavigate();
 
   const handlePasswordReset = async () => {
@@ -83,47 +93,49 @@ const AccountSettingsPage = ({ user, auth, showSnackbar }) => {
           <h1 className="text-3xl sm:text-4xl font-bold tracking-widest uppercase text-center neon-glow">
             Settings
           </h1>
-          <div className="w-20"></div> {/* Empty div to balance the header */}
+          <div className="w-20"></div> {/* Empty div to balance header */}
         </div>
         {/* --- End of Header --- */}
 
         <div className="w-full flex flex-col items-center space-y-4">
-          <label className="block text-xl font-medium uppercase tracking-wide">
+          <label htmlFor="account-email" className="block text-xl font-medium uppercase tracking-wide">
             Account Email
           </label>
-          <p className="w-full bg-black text-gray-400 border-2 border-[#00C2FF] rounded-lg p-3 text-2xl text-input-glow text-center">
+          <p id="account-email" className="w-full bg-black text-gray-400 border-2 border-[#00C2FF] rounded-lg p-3 text-2xl text-input-glow text-center">
             {user.email}
           </p>
         </div>
         <div className="w-full flex flex-col items-center space-y-4 pt-4 border-t border-gray-700 border-opacity-50">
-          <label className="block text-xl font-medium uppercase tracking-wide">
+          <label htmlFor="send-reset-email" className="block text-xl font-medium uppercase tracking-wide">
             Change Password
           </label>
           <p className="text-center text-gray-400">
             Click the button below to send a password reset link to your email.
           </p>
           <button
+              id="send-reset-email"
               onClick={handlePasswordReset}
               disabled={isLoading}
               className="btn-glow w-full flex items-center justify-center space-x-2 px-8 py-4 bg-transparent border-2 border-[#00C2FF] rounded-lg text-white font-bold text-xl uppercase transition-all duration-300 disabled:opacity-50"
           >
               Send Reset Email
           </button>
-        </div>
         <div className="w-full flex flex-col items-center space-y-4 pt-4 border-t border-gray-700 border-opacity-50">
-          <label className="block text-xl font-medium uppercase tracking-wide text-red-500">
+          <label htmlFor="delete-account" className="block text-xl font-medium uppercase tracking-wide text-red-500">
             Danger Zone
           </label>
           <p className="text-center text-gray-400">
             This action is permanent and cannot be undone. All your session data will be lost.
           </p>
           <button
+              id="delete-account"
               onClick={() => setShowDeleteModal(true)}
               disabled={isLoading}
               className="btn-glow w-full flex items-center justify-center space-x-2 px-8 py-4 bg-red-600 bg-opacity-50 border-2 border-red-500 rounded-lg text-white font-bold text-xl uppercase transition-all duration-300 disabled:opacity-50"
           >
               Delete My Account
           </button>
+        </div>
         </div>
       </div>
 
@@ -138,6 +150,14 @@ const AccountSettingsPage = ({ user, auth, showSnackbar }) => {
       />
     </>
   );
+};
+
+AccountSettingsPage.propTypes = {
+  user: PropTypes.shape({
+    email: PropTypes.string,
+  }),
+  auth: PropTypes.object,
+  showSnackbar: PropTypes.func,
 };
 
 export default AccountSettingsPage;

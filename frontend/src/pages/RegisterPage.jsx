@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 
 const RegisterPage = ({ onRegister, setSnackbar, isLoading }) => {
@@ -64,6 +65,12 @@ const RegisterPage = ({ onRegister, setSnackbar, isLoading }) => {
             </p>
         </form>
     );
+};
+
+RegisterPage.propTypes = {
+    onRegister: PropTypes.func.isRequired,
+    setSnackbar: PropTypes.func.isRequired,
+    isLoading: PropTypes.bool
 };
 
 export default RegisterPage;

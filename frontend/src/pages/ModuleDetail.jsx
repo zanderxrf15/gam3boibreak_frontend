@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
 import { useParams, useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { ArrowLeftIcon } from '../components/icons.jsx';
 
 const ModuleDetail = ({ db, APP_ID }) => {
-    const { id } = useParams(); // Ambil ID dari URL
+    const { id } = useParams();
     const navigate = useNavigate();
     const [module, setModule] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -13,7 +14,6 @@ const ModuleDetail = ({ db, APP_ID }) => {
         const fetchModule = async () => {
             if (!db) return;
             
-            // Path yang sama kayak di seed.js dan SelfHelpModules.jsx
             const docRef = doc(db, "artifacts", APP_ID, "public", "data", "selfHelpModules", id);
             
             try {
@@ -78,6 +78,11 @@ const ModuleDetail = ({ db, APP_ID }) => {
             </div>
         </div>
     );
+};
+
+ModuleDetail.propTypes = {
+    db: PropTypes.object,
+    APP_ID: PropTypes.string.isRequired,
 };
 
 export default ModuleDetail;

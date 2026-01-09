@@ -16,7 +16,13 @@ vi.mock('firebase/firestore', async () => {
         { id: '2', data: () => ({ title: 'Hustle Mode', description: 'Stop procrastinating', category: 'academic' }) }
       ];
       // call callback with dummy data
-      callback({ forEach: (fn) => dummyData.forEach(fn) });
+      callback({
+        forEach: (fn) => {
+          for (const item of dummyData) {
+            fn(item);
+          }
+        }
+      });
       return () => {}; // return dummy unsubscribe function
     }),
   };

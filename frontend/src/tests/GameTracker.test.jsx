@@ -50,15 +50,13 @@ describe('GameTracker Component', () => {
 
     // mock WebSocket
     beforeAll(() => {
-        global.WebSocket = class {
-            constructor() {
-                this.close = vi.fn();
-                this.send = vi.fn();
-                this.onopen = null;
-                this.onmessage = null;
-                this.onerror = null;
-                this.onclose = null;
-            }
+        globalThis.WebSocket = function () {
+            this.close = vi.fn();
+            this.send = vi.fn();
+            this.onopen = null;
+            this.onmessage = null;
+            this.onerror = null;
+            this.onclose = null;
         };
     });
 

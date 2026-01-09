@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { initializeApp } from 'firebase/app';
+import PropTypes from 'prop-types';
 import { 
     getAuth, 
     onAuthStateChanged, 
@@ -37,7 +38,6 @@ const API_BASE_URL = "ws://localhost:8080";
 const HTTP_API_BASE_URL = "http://localhost:8080";
 
 const APP_ID = "game-dev-74096";
-
 const AppLayout = ({ snackbar, children }) => (
     <div className="relative min-h-screen p-4 bg-black bg-cover bg-center" style={{ backgroundImage: "url('https://cs7.pikabu.ru/post_img/big/2019/06/20/10/1561047489125728173.jpg')" }}>
         <div className="flex items-center justify-center min-h-screen">
@@ -49,6 +49,23 @@ const AppLayout = ({ snackbar, children }) => (
     </div>
 );
 
+AppLayout.propTypes = {
+    snackbar: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
+    children: PropTypes.node
+};
+
+// AuthContainer moved out of App so it can be reused and receive any props if needed.
+// It renders an <Outlet /> so nested routes (login/register) will mount inside this layout.
+const AuthContainer = () => (
+    <div className="container max-w-lg p-8 rounded-2xl border-4 border-[#00FFFF] shadow-[0_0_20px_#00FFFF] flex flex-col items-center space-y-8 bg-black bg-opacity-70 text-[#00FFFF] backdrop-blur-sm">
+        <Outlet />
+    </div>
+);
+
+AuthContainer.propTypes = {
+    // This component uses <Outlet /> for nested routes; no explicit props required currently.
+};
+
 // protects routes that require a user to be logged in
 const ProtectedRoute = ({ user, children, onAuthFail }) => {
     if (!user) {
@@ -56,6 +73,12 @@ const ProtectedRoute = ({ user, children, onAuthFail }) => {
         return <Navigate to="/login" replace />;
     }
     return children;
+};
+
+ProtectedRoute.propTypes = {
+    user: PropTypes.object,
+    children: PropTypes.node,
+    onAuthFail: PropTypes.func
 };
 
 // protects routes that a logged-in user shouldn't see
@@ -66,7 +89,12 @@ const PublicRoute = ({ user, children }) => {
     return children;
 };
 
-// --- Main App ---
+PublicRoute.propTypes = {
+    user: PropTypes.object,
+    children: PropTypes.node
+};
+
+// main app
 const App = () => {
     const [user, setUser] = useState(null);
     const [auth, setAuth] = useState(null);
@@ -113,19 +141,16 @@ const App = () => {
                 createdAt: new Date().toISOString()
             });
             
-            console.log("✅ SUCCESS: User profile created in Firestore!");
+            console.log("SUCCESS: User profile created in Firestore!");
         } catch (error) {
-            console.error("❌ ERROR creating user profile:", error);
+            console.error("ERROR creating user profile:", error);
             alert("Database Write Failed: " + error.message); 
         }
         
         return userCredential;
     };
 
-    const handleLogout = () => {
-        signOut(auth).catch(error => console.error("Logout failed:", error));
-    };
-
+// show loading while Firebase initializes
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-black text-white text-4xl neon-glow">
@@ -134,11 +159,16 @@ const App = () => {
         );
     }
 
-    const AuthContainer = () => (
-        <div className="container max-w-lg p-8 rounded-2xl border-4 border-[#00FFFF] shadow-[0_0_20px_#00FFFF] flex flex-col items-center space-y-8 bg-black bg-opacity-70 text-[#00FFFF] backdrop-blur-sm">
-            <Outlet />
-        </div>
-    );
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            setUser(null);
+            handleShowSnackbar('Logged out successfully.');
+        } catch (error) {
+            console.error('Logout failed:', error);
+            handleShowSnackbar('Logout failed: ' + (error.message || error));
+        }
+    };
 
     return (
         <BrowserRouter>

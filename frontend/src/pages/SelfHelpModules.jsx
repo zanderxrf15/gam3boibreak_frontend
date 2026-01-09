@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { collection, query, onSnapshot } from 'firebase/firestore';
 import ModuleCard from '../components/ModuleCard.jsx';
 import { BriefcaseIcon, BookIcon, BrainIcon } from '../components/icons.jsx';
@@ -19,6 +20,13 @@ const TabButton = ({ title, icon, isActive, onClick }) => {
     );
 };
 
+TabButton.propTypes = {
+    title: PropTypes.string.isRequired,
+    icon: PropTypes.node,
+    isActive: PropTypes.bool,
+    onClick: PropTypes.func
+};
+
 const SelfHelpModules = ({ db, APP_ID }) => {
     const [allModules, setAllModules] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -31,9 +39,9 @@ const SelfHelpModules = ({ db, APP_ID }) => {
         const q = query(collection(db, modulesPath));
         const unsubscribe = onSnapshot(q, (querySnapshot) => {
             const modulesData = [];
-            querySnapshot.forEach((doc) => {
+            for (const doc of querySnapshot.docs) {
                 modulesData.push({ id: doc.id, ...doc.data() });
-            });
+            }
             setAllModules(modulesData);
             setIsLoading(false);
         }, (error) => {
@@ -110,6 +118,11 @@ const SelfHelpModules = ({ db, APP_ID }) => {
             </div>
         </div>
     );
+};
+
+SelfHelpModules.propTypes = {
+    db: PropTypes.object,
+    APP_ID: PropTypes.string.isRequired
 };
 
 export default SelfHelpModules;

@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 
 const LoginPage = ({ onLogin, setSnackbar, isLoading }) => {
@@ -64,6 +65,13 @@ const LoginPage = ({ onLogin, setSnackbar, isLoading }) => {
             </p>
         </form>
     );
+
+};
+
+LoginPage.propTypes = {
+    onLogin: PropTypes.func.isRequired,
+    setSnackbar: PropTypes.func,
+    isLoading: PropTypes.bool
 };
 
 export default LoginPage;
