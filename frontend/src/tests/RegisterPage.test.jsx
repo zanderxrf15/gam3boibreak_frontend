@@ -17,18 +17,21 @@ describe('RegisterPage Component', () => {
   it('renders email and password inputs', () => {
     render(
       <MemoryRouter>
-        <RegisterPage />
+        <RegisterPage onRegister={() => {}} setSnackbar={() => {}} />
       </MemoryRouter>
     );
 
     expect(screen.getByPlaceholderText(/email/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/password/i)).toBeInTheDocument();
+    
+    // check for create account button
+    expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
   });
 
-  it('navigates to login page when clicking "Login here"', () => {
+  it('navigate to login page when clicking "Login here"', () => {
     render(
       <MemoryRouter>
-        <RegisterPage />
+        <RegisterPage onRegister={() => {}} setSnackbar={() => {}} />
       </MemoryRouter>
     );
 
@@ -36,5 +39,18 @@ describe('RegisterPage Component', () => {
     fireEvent.click(loginButton);
 
     expect(mockNavigate).toHaveBeenCalledWith('/login');
+  });
+
+  it('navigate to home page when clicking "Back"', () => {
+    render(
+      <MemoryRouter>
+        <RegisterPage onRegister={() => {}} setSnackbar={() => {}} />
+      </MemoryRouter>
+    );
+
+    const backButton = screen.getByRole('button', { name: /back/i });
+    fireEvent.click(backButton);
+
+    expect(mockNavigate).toHaveBeenCalledWith('/');
   });
 });
