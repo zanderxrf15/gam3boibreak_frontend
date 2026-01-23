@@ -12,10 +12,10 @@ const firebaseConfig = {
   appId: "1:466799936084:web:21ac1691899e245697a3c1"
 };
 
-// App ID
+// app ID
 const APP_ID = "game-dev-74096";
 
-// Initialize Firebase
+// initialize Firebase
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
@@ -24,13 +24,13 @@ const categories = ['work', 'academic', 'mentalHealth'];
 const seedDatabase = async () => {
   console.log("🌱 Start seeding data...");
 
-  // The specific path used in SelfHelpModules.jsx
+  // specific path used in SelfHelpModules.jsx
   // "artifacts" -> {APP_ID} -> "public" -> "data" -> "selfHelpModules"
   const targetCollection = collection(db, "artifacts", APP_ID, "public", "data", "selfHelpModules");
 
   console.log(`📍 Target Collection: artifacts/${APP_ID}/public/data/selfHelpModules`);
 
-  // Generate 12 dummy modules
+  // generate dummy modules
   for (let i = 0; i < 30; i++) {
     const randomCategory = categories[Math.floor(Math.random() * categories.length)];
     
@@ -39,8 +39,6 @@ const seedDatabase = async () => {
       description: faker.lorem.paragraph(), 
       category: randomCategory,
       createdAt: new Date().toISOString(),
-      // Adding a random 'icon' type if you want to support dynamic icons later
-      // iconType: ['briefcase', 'book', 'brain'][Math.floor(Math.random() * 3)] 
     };
 
     try {
