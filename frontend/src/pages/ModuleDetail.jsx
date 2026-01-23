@@ -66,7 +66,7 @@ const ModuleDetail = ({ db, APP_ID }) => {
 
                 {/* Content / Description */}
                 <div className="prose prose-invert max-w-none text-lg text-gray-300 leading-relaxed whitespace-pre-wrap">
-                    {/* whitespace-pre-wrap biar enter/paragraf dari faker kebaca */}
+                    {/* whitespace-pre-wrap so enter/paragraph from Faker is readable */}
                     {module.description}
                 </div>
 
