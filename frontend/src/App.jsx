@@ -54,8 +54,6 @@ AppLayout.propTypes = {
     children: PropTypes.node
 };
 
-// AuthContainer moved out of App so it can be reused and receive any props if needed.
-// It renders an <Outlet /> so nested routes (login/register) will mount inside this layout.
 const AuthContainer = () => (
     <div className="container max-w-lg p-8 rounded-2xl border-4 border-[#00FFFF] shadow-[0_0_20px_#00FFFF] flex flex-col items-center space-y-8 bg-black bg-opacity-70 text-[#00FFFF] backdrop-blur-sm">
         <Outlet />
@@ -63,7 +61,7 @@ const AuthContainer = () => (
 );
 
 AuthContainer.propTypes = {
-    // This component uses <Outlet /> for nested routes; no explicit props required currently.
+
 };
 
 // protects routes that require a user to be logged in
